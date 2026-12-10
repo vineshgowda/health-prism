@@ -24,8 +24,7 @@ class PingNotificationBuilderTest {
         card(MetricType.ACTIVE_CALORIES, 610.0, 575.0),
         card(MetricType.WORKOUTS, 45.0, 40.0),
         card(MetricType.DAYTIME_HR, 72.0, 74.0),
-        card(MetricType.WEIGHT_BODY_FAT, 74.2, 74.0),
-        card(MetricType.BLOOD_PRESSURE, 120.0, null)
+        card(MetricType.WEIGHT, 74.2, 74.0)
     )
 
     private fun card(type: MetricType, sam: Double?, goo: Double?): MetricComparisonCard =
@@ -43,7 +42,7 @@ class PingNotificationBuilderTest {
     fun morningPingIncludesOnlyMorningMetricsAndLeadsWithOvernightAbnormalities() {
         val anomalies = listOf(
             AnomalyAlert(20797, MetricType.RESTING_HR, SourceBucket.SAMSUNG, AnomalySeverity.WARNING, AnomalyReasonType.BASELINE_DRIFT, "Resting HR Drift (Samsung)", "68 bpm (+9 vs avg)", 68.0, 59.0),
-            AnomalyAlert(20797, MetricType.BLOOD_PRESSURE, SourceBucket.SAMSUNG, AnomalySeverity.CRITICAL, AnomalyReasonType.CLINICAL, "High BP", "150/95", 150.0, null)
+            AnomalyAlert(20797, MetricType.BLOOD_GLUCOSE, SourceBucket.SAMSUNG, AnomalySeverity.CRITICAL, AnomalyReasonType.CLINICAL, "Low Glucose", "62 mg/dL", 62.0, null)
         )
         val content = PingNotificationBuilder.buildMorningContent(sampleAllTwelveCards(), anomalies)
         val body = content.lines.joinToString("\n")
@@ -62,7 +61,7 @@ class PingNotificationBuilderTest {
         assertFalse(body.contains("Workouts"))
         assertFalse(body.contains("Day HR"))
         assertFalse(body.contains("Weight"))
-        assertFalse(body.contains("High BP"))
+        assertFalse(body.contains("Low Glucose"))
     }
 
     @Test

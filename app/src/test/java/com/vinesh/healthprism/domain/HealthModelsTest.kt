@@ -10,8 +10,8 @@ import org.junit.Test
 class HealthModelsTest {
 
     @Test
-    fun metricCatalogHasAllTwentyHealthConnectMetrics() {
-        assertEquals(20, MetricType.entries.size)
+    fun metricCatalogHasAllNineteenHealthConnectMetrics() {
+        assertEquals(19, MetricType.entries.size)
     }
 
     @Test
@@ -42,8 +42,7 @@ class HealthModelsTest {
             MetricType.FLOORS_CLIMBED,
             MetricType.HYDRATION,
             MetricType.NUTRITION,
-            MetricType.WEIGHT_BODY_FAT,
-            MetricType.BLOOD_PRESSURE,
+            MetricType.WEIGHT,
             MetricType.BLOOD_GLUCOSE
         )
         assertEquals(expected, MetricType.eveningMetrics().toSet())

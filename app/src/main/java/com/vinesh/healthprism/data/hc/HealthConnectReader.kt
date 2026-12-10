@@ -5,8 +5,6 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.BloodGlucoseRecord
-import androidx.health.connect.client.records.BloodPressureRecord
-import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -441,12 +439,8 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 }
         }
 
-        // 11. Weight & Body Fat (combined per day/source)
+        // 11. Weight (kg)
         val weightRecords = readAllSafe(client, WeightRecord::class, startInstant, endInstant, skipped)
-        val fatRecords = readAllSafe(client, BodyFatRecord::class, startInstant, endInstant, skipped)
-        val fatByKey = fatRecords
-            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
-            .mapValues { (_, list) -> list.maxBy { it.time }.percentage.value }
         weightRecords
             .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
             .forEach { (key, recs) ->
@@ -455,40 +449,16 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 metrics.add(
                     DailyMetric(
                         epochDay = day,
-                        metricType = MetricType.WEIGHT_BODY_FAT,
+                        metricType = MetricType.WEIGHT,
                         source = src,
                         primaryValue = latest.weight.inKilograms,
-                        secondaryValue = fatByKey[key],
                         sampleCount = recs.size,
                         sourceUpdatedAtMs = latest.time.toEpochMilli()
                     )
                 )
             }
 
-        // 12. Blood Pressure
-        val bpRecords = readAllSafe(client, BloodPressureRecord::class, startInstant, endInstant, skipped)
-        bpRecords
-            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
-            .forEach { (key, recs) ->
-                val (day, src) = key
-                val sysVals = recs.map { it.systolic.inMillimetersOfMercury }
-                val diaVals = recs.map { it.diastolic.inMillimetersOfMercury }
-                metrics.add(
-                    DailyMetric(
-                        epochDay = day,
-                        metricType = MetricType.BLOOD_PRESSURE,
-                        source = src,
-                        primaryValue = sysVals.average(),
-                        secondaryValue = diaVals.average(),
-                        minValue = sysVals.minOrNull(),
-                        maxValue = sysVals.maxOrNull(),
-                        sampleCount = recs.size,
-                        sourceUpdatedAtMs = recs.maxOf { it.time.toEpochMilli() }
-                    )
-                )
-            }
-
-        // 13. Distance (km)
+        // 12. Distance (km)
         val distRecords = readAllSafe(client, DistanceRecord::class, startInstant, endInstant, skipped)
         distRecords
             .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }

@@ -213,7 +213,7 @@ fun SettingsScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Evening Activity & Vitals", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Steps, Calories, Workouts, Daytime HR, Weight, BP — never last night's sleep",
+                                "Steps, Calories, Distance, Workouts, Daytime HR, Weight — never last night's sleep",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

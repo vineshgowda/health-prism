@@ -67,8 +67,7 @@ enum class MetricType(
     FLOORS_CLIMBED("Floors Climbed", "Floors", "floors", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
     HYDRATION("Hydration", "Hydration", "L", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
     NUTRITION("Nutrition", "Nutrition", "kcal", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    WEIGHT_BODY_FAT("Weight / Body Fat", "Weight", "kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    BLOOD_PRESSURE("Blood Pressure", "BP", "mmHg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
+    WEIGHT("Weight", "Weight", "kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
     BLOOD_GLUCOSE("Blood Glucose", "Glucose", "mg/dL", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true);
 
     fun formatValue(primary: Double, secondary: Double? = null): String = when (this) {
@@ -93,15 +92,7 @@ enum class MetricType(
         FLOORS_CLIMBED -> "${primary.roundToInt()} fl"
         HYDRATION -> String.format(Locale.US, "%.2f L", primary)
         NUTRITION -> "${String.format(Locale.US, "%,d", primary.roundToInt())} kcal"
-        WEIGHT_BODY_FAT -> {
-            val w = String.format(Locale.US, "%.1f kg", primary)
-            if (secondary != null) "$w · ${String.format(Locale.US, "%.1f%%", secondary)}" else w
-        }
-        BLOOD_PRESSURE -> {
-            val sys = primary.roundToInt()
-            val dia = secondary?.roundToInt() ?: 0
-            if (dia > 0) "$sys/$dia mmHg" else "$sys mmHg"
-        }
+        WEIGHT -> String.format(Locale.US, "%.1f kg", primary)
         BLOOD_GLUCOSE -> "${primary.roundToInt()} mg/dL"
     }
 
@@ -121,8 +112,7 @@ enum class MetricType(
             VO2_MAX -> "Δ ${String.format(Locale.US, "%.1f", absDiff)}"
             FLOORS_CLIMBED -> "Δ ${absDiff.roundToInt()} fl"
             HYDRATION -> "Δ ${String.format(Locale.US, "%.2f L", absDiff)}"
-            WEIGHT_BODY_FAT -> "Δ ${String.format(Locale.US, "%.1f kg", absDiff)}"
-            BLOOD_PRESSURE -> "Δ ${absDiff.roundToInt()} mmHg"
+            WEIGHT -> "Δ ${String.format(Locale.US, "%.1f kg", absDiff)}"
             BLOOD_GLUCOSE -> "Δ ${absDiff.roundToInt()} mg/dL"
         }
     }

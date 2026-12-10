@@ -33,7 +33,7 @@ class PermissionsRationaleActivity : ComponentActivity() {
                     ) {
                         Text("HealthPrism Privacy & Data Use", style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "HealthPrism reads your Health Connect metrics (sleep, HRV, heart rate, SpO₂, skin temperature, respiratory rate, steps, active calories, workouts, weight/body fat, and blood pressure) strictly on your device to compare Samsung Health and Google Health side-by-side.",
+                            "HealthPrism reads your Health Connect metrics (sleep, HRV, heart rate, SpO₂, skin & body temperature, respiratory rate, steps, calories, distance, workouts, VO₂ max, BMR, floors, hydration, nutrition, weight, and blood glucose) strictly on your device to compare Samsung Health and Google Health side-by-side.",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Text(

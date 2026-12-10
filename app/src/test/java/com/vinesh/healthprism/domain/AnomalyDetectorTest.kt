@@ -20,7 +20,6 @@ class AnomalyDetectorTest {
             DailyMetric(today, MetricType.SPO2, SourceBucket.GOOGLE, 89.0),
             DailyMetric(today, MetricType.RESTING_HR, SourceBucket.SAMSUNG, 94.0),
             DailyMetric(today, MetricType.SKIN_TEMP, SourceBucket.SAMSUNG, 1.3),
-            DailyMetric(today, MetricType.BLOOD_PRESSURE, SourceBucket.SAMSUNG, 148.0, secondaryValue = 96.0),
             DailyMetric(today, MetricType.SLEEP, SourceBucket.GOOGLE, 270.0) // 4h 30m < 5h
         )
 
@@ -34,7 +33,6 @@ class AnomalyDetectorTest {
         assertEquals(AnomalySeverity.CRITICAL, alerts.first { it.metricType == MetricType.SPO2 }.severity)
         assertEquals(AnomalySeverity.WARNING, alerts.first { it.metricType == MetricType.RESTING_HR }.severity)
         assertEquals(AnomalySeverity.CRITICAL, alerts.first { it.metricType == MetricType.SKIN_TEMP }.severity)
-        assertEquals(AnomalySeverity.CRITICAL, alerts.first { it.metricType == MetricType.BLOOD_PRESSURE }.severity)
         assertEquals(AnomalySeverity.WARNING, alerts.first { it.metricType == MetricType.SLEEP }.severity)
         assertTrue(alerts.all { it.reasonType == AnomalyReasonType.CLINICAL })
     }
@@ -127,25 +125,6 @@ class AnomalyDetectorTest {
 
         assertEquals(1, sensitive.size)
         assertTrue(relaxed.isEmpty())
-    }
-
-    @Test
-    fun detectsDiastolicBloodPressureBaselineDrift() {
-        val sysHistory = List(10) { 118.0 }
-        val diaHistory = List(10) { 74.0 }
-        // Systolic normal (120), Diastolic elevated (+10 mmHg >= +8 mmHg floor, still below 85 clinical bound -> 84)
-        val todayBp = listOf(DailyMetric(today, MetricType.BLOOD_PRESSURE, SourceBucket.SAMSUNG, 120.0, secondaryValue = 84.0))
-
-        val alerts = AnomalyDetector.detectForDay(
-            epochDay = today,
-            todayMetrics = todayBp,
-            historyProvider = { _, _ -> sysHistory },
-            secondaryHistoryProvider = { _, _ -> diaHistory },
-            sensitivity = SensitivityLevel.STANDARD
-        )
-        assertEquals(1, alerts.size)
-        assertEquals(AnomalyReasonType.BASELINE_DRIFT, alerts.first().reasonType)
-        assertTrue(alerts.first().detail.contains("dia"))
     }
 
     @Test

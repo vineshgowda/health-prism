@@ -85,14 +85,6 @@ object AnomalyDetector {
                 v >= 0.8 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Warm Skin Temp ($src)", "${metric.metricType.formatValue(v)} (≥ +0.8°C)")
                 else -> null
             }
-            MetricType.BLOOD_PRESSURE -> {
-                val dia = sec ?: 0.0
-                when {
-                    v >= 145.0 || dia >= 95.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.CRITICAL, "High Blood Pressure ($src)", "${metric.metricType.formatValue(v, sec)} (≥ 145/95)")
-                    v >= 135.0 || dia >= 85.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Elevated Blood Pressure ($src)", "${metric.metricType.formatValue(v, sec)} (≥ 135/85)")
-                    else -> null
-                }
-            }
             MetricType.SLEEP -> when {
                 v < 300.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Short Sleep ($src)", "${metric.metricType.formatValue(v)} (< 5h)")
                 else -> null
@@ -175,26 +167,9 @@ object AnomalyDetector {
                     "${type.formatValue(v)} (${String.format(Locale.US, "%+.0f", delta)} vs avg)"
                 } else null
             }
-            MetricType.BLOOD_PRESSURE -> {
-                val sysFlag = delta >= 12.0 && exceedsSigma(delta)
-                val diaVal = metric.secondaryValue
-                val diaFlag = if (diaVal != null && secondaryHistory.size >= MIN_BASELINE_DAYS) {
-                    val diaMean = secondaryHistory.average()
-                    val diaStd = sqrt(secondaryHistory.map { (it - diaMean) * (it - diaMean) }.average())
-                    val diaDelta = diaVal - diaMean
-                    val diaExceeds = if (diaStd <= 1e-9) diaDelta > 0.0 else diaDelta > k * diaStd
-                    if (diaDelta >= 8.0 && diaExceeds) diaDelta else null
-                } else null
-
-                when {
-                    sysFlag -> "${type.formatValue(v, diaVal)} (${String.format(Locale.US, "%+.0f", delta)} sys vs avg)"
-                    diaFlag != null -> "${type.formatValue(v, diaVal)} (${String.format(Locale.US, "%+.0f", diaFlag)} dia vs avg)"
-                    else -> null
-                }
-            }
-            MetricType.WEIGHT_BODY_FAT -> {
+            MetricType.WEIGHT -> {
                 if (absDelta >= 2.0) {
-                    "${type.formatValue(v, metric.secondaryValue)} (${String.format(Locale.US, "%+.1f kg", delta)} vs avg)"
+                    "${type.formatValue(v)} (${String.format(Locale.US, "%+.1f kg", delta)} vs avg)"
                 } else null
             }
             else -> null

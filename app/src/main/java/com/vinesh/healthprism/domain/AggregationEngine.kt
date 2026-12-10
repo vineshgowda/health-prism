@@ -155,8 +155,7 @@ object AggregationEngine {
             MetricType.BASAL_METABOLIC_RATE -> diff > 150.0
             MetricType.FLOORS_CLIMBED -> diff > 4.0
             MetricType.HYDRATION -> diff > 0.5
-            MetricType.WEIGHT_BODY_FAT -> diff > 1.5
-            MetricType.BLOOD_PRESSURE -> diff > 12.0
+            MetricType.WEIGHT -> diff > 1.5
             MetricType.BLOOD_GLUCOSE -> diff > 20.0
         }
     }

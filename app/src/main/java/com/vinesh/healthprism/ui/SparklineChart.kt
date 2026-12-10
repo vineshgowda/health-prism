@@ -89,11 +89,11 @@ object SparklineAxisFormatter {
         MetricType.BODY_TEMPERATURE -> String.format(Locale.US, "%.1f°", value)
         MetricType.DISTANCE -> String.format(Locale.US, "%.1fkm", value)
         MetricType.HYDRATION -> String.format(Locale.US, "%.1fL", value)
-        MetricType.RESPIRATORY_RATE, MetricType.VO2_MAX, MetricType.WEIGHT_BODY_FAT ->
+        MetricType.RESPIRATORY_RATE, MetricType.VO2_MAX, MetricType.WEIGHT ->
             String.format(Locale.US, "%.1f", value)
         MetricType.HRV, MetricType.RESTING_HR, MetricType.DAYTIME_HR,
         MetricType.WORKOUTS, MetricType.FLOORS_CLIMBED,
-        MetricType.BLOOD_PRESSURE, MetricType.BLOOD_GLUCOSE -> value.roundToInt().toString()
+        MetricType.BLOOD_GLUCOSE -> value.roundToInt().toString()
     }
 }
 
