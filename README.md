@@ -46,7 +46,8 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ### Install via ADB
 ```powershell
-adb install -r app\build\outputs\apk\debug\app-debug.apk
+# Use --user 0 on Samsung One UI so ADB does not also clone the app into Dual Messenger (user 95)
+adb install --user 0 -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
 ### On-Phone Setup Checklist (Samsung One UI)
