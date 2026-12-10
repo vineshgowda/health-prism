@@ -182,7 +182,7 @@ fun ComparisonMetricCard(
 
             if (range != TimeRange.DAY && card.sparkline.any { it.samsungValue != null || it.googleValue != null }) {
                 Spacer(Modifier.height(12.dp))
-                DualSparklineChart(points = card.sparkline)
+                DualSparklineChart(metricType = card.metricType, points = card.sparkline)
             }
         }
     }
