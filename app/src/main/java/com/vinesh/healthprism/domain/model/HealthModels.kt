@@ -56,14 +56,13 @@ enum class MetricType(
     RESPIRATORY_RATE("Respiratory Rate", "Resp Rate", "br/m", MetricContext.MORNING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
     BODY_TEMPERATURE("Body Temp", "Body Temp", "°C", MetricContext.MORNING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
 
-    // Daytime / Evening Activity & Vitals (7 metrics)
+    // Daytime / Evening Activity & Vitals (6 metrics)
     STEPS("Steps", "Steps", "steps", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
     ACTIVE_CALORIES("Calories Burned", "Calories", "kcal", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
     DISTANCE("Distance", "Distance", "km", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
     WORKOUTS("Workouts", "Workouts", "min", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
     DAYTIME_HR("Daytime HR", "Day HR", "bpm", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    VO2_MAX("VO₂ Max", "VO₂ Max", "mL/kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    FLOORS_CLIMBED("Floors Climbed", "Floors", "floors", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = false);
+    VO2_MAX("VO₂ Max", "VO₂ Max", "mL/kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true);
 
     fun formatValue(primary: Double, secondary: Double? = null): String = when (this) {
         SLEEP -> formatMinutesAsHoursMinutes(primary)
@@ -83,7 +82,6 @@ enum class MetricType(
         }
         DAYTIME_HR -> "${primary.roundToInt()} bpm"
         VO2_MAX -> String.format(Locale.US, "%.1f", primary)
-        FLOORS_CLIMBED -> "${primary.roundToInt()} fl"
     }
 
     fun formatDelta(diff: Double): String {
@@ -100,7 +98,6 @@ enum class MetricType(
             DISTANCE -> "Δ ${String.format(Locale.US, "%.2f km", absDiff)}"
             WORKOUTS -> "Δ ${absDiff.roundToInt()}m"
             VO2_MAX -> "Δ ${String.format(Locale.US, "%.1f", absDiff)}"
-            FLOORS_CLIMBED -> "Δ ${absDiff.roundToInt()} fl"
         }
     }
 

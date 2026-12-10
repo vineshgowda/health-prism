@@ -91,7 +91,7 @@ object SparklineAxisFormatter {
         MetricType.RESPIRATORY_RATE, MetricType.VO2_MAX ->
             String.format(Locale.US, "%.1f", value)
         MetricType.HRV, MetricType.RESTING_HR, MetricType.DAYTIME_HR,
-        MetricType.WORKOUTS, MetricType.FLOORS_CLIMBED -> value.roundToInt().toString()
+        MetricType.WORKOUTS -> value.roundToInt().toString()
     }
 }
 

@@ -6,7 +6,6 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BodyTemperatureRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
-import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -471,25 +470,7 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 )
             }
 
-        // 13. Floors Climbed
-        val floorRecords = readAllSafe(client, FloorsClimbedRecord::class, startInstant, endInstant, skipped)
-        floorRecords
-            .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
-            .forEach { (key, recs) ->
-                val (day, src) = key
-                metrics.add(
-                    DailyMetric(
-                        epochDay = day,
-                        metricType = MetricType.FLOORS_CLIMBED,
-                        source = src,
-                        primaryValue = recs.sumOf { it.floors },
-                        sampleCount = recs.size,
-                        sourceUpdatedAtMs = recs.maxOf { it.endTime.toEpochMilli() }
-                    )
-                )
-            }
-
-        // 14. Body Temperature (°C)
+        // 13. Body Temperature (°C)
         val bodyTempRecords = readAllSafe(client, BodyTemperatureRecord::class, startInstant, endInstant, skipped)
         bodyTempRecords
             .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }

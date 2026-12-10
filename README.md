@@ -24,7 +24,7 @@ A modern, single-screen Android health dashboard and full-page hourly home-scree
 | Context | Metrics |
 |---|---|
 | **Morning / Overnight Recovery** | Sleep (duration + Deep/REM), Overnight HRV (RMSSD), Resting HR, Overnight SpO₂, Skin Temperature delta, Respiratory Rate, Body Temperature |
-| **Evening / Daytime Activity & Vitals** | Steps, Calories Burned, Distance, Workouts / Exercise sessions, Daytime HR (avg/min/max), VO₂ Max, Floors Climbed |
+| **Evening / Daytime Activity & Vitals** | Steps, Calories Burned, Distance, Workouts / Exercise sessions, Daytime HR (avg/min/max), VO₂ Max |
 
 ---
 

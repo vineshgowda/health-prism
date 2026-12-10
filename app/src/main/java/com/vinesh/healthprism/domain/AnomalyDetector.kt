@@ -19,8 +19,7 @@ object AnomalyDetector {
         MetricType.STEPS,
         MetricType.ACTIVE_CALORIES,
         MetricType.DISTANCE,
-        MetricType.WORKOUTS,
-        MetricType.FLOORS_CLIMBED
+        MetricType.WORKOUTS
     )
 
     fun detectForDay(

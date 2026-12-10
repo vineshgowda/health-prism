@@ -185,7 +185,6 @@ object AggregationEngine {
             MetricType.SKIN_TEMP, MetricType.BODY_TEMPERATURE -> diff > 0.6
             MetricType.RESPIRATORY_RATE -> diff > 3.0
             MetricType.VO2_MAX -> diff > 4.0
-            MetricType.FLOORS_CLIMBED -> diff > 4.0
         }
     }
 }

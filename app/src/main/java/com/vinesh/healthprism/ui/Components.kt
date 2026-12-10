@@ -311,7 +311,6 @@ private fun buildSubtitle(metricType: MetricType, summary: SourceValueSummary?, 
                 MetricType.ACTIVE_CALORIES -> "${String.format(Locale.US, "%,d", summary.total.toInt())} kcal"
                 MetricType.DISTANCE -> String.format(Locale.US, "%.1f km", summary.total)
                 MetricType.WORKOUTS -> "${summary.total.toInt()}m"
-                MetricType.FLOORS_CLIMBED -> "${summary.total.toInt()} fl"
                 else -> summary.total.toInt().toString()
             }
             "Avg/d · Total $totalFmt (${summary.daysTracked}d)"
