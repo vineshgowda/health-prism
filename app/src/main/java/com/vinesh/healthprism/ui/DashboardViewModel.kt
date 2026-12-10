@@ -77,8 +77,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         Triple(range, anchor, AggregationEngine.dateRangeFor(anchor, range))
     }
 
-    private val metricsFlow = rangePairFlow.flatMapLatest { (_, _, bounds) ->
-        dao.observeMetricsInRange(bounds.first.toEpochDay(), bounds.second.toEpochDay())
+    private val metricsFlow = rangePairFlow.flatMapLatest { (range, _, bounds) ->
+        val queryStart = if (range == TimeRange.DAY) bounds.first.minusDays(5) else bounds.first
+        dao.observeMetricsInRange(queryStart.toEpochDay(), bounds.second.toEpochDay())
     }
 
     private val anomaliesFlow = rangePairFlow.flatMapLatest { (_, _, bounds) ->

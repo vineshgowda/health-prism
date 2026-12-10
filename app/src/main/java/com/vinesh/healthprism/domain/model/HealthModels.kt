@@ -138,7 +138,8 @@ data class SourceValueSummary(
     val min: Double? = null,
     val max: Double? = null,
     val daysTracked: Int = 1,
-    val metadataJson: String? = null
+    val metadataJson: String? = null,
+    val fiveDayBaseline: Double? = null
 )
 
 data class SparklinePoint(

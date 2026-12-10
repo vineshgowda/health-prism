@@ -117,4 +117,34 @@ class AggregationEngineTest {
         assertTrue(cards.first { it.metricType == MetricType.STEPS }.hasSourceDisagreement)
         assertTrue(cards.first { it.metricType == MetricType.RESTING_HR }.hasSourceDisagreement)
     }
+
+    @Test
+    fun dayViewComputesTrailingFiveDayBaselineExcludingToday() {
+        val today = LocalDate.of(2026, 12, 10)
+        val metrics = listOf(
+            DailyMetric(today.minusDays(5).toEpochDay(), MetricType.RESTING_HR, SourceBucket.GOOGLE, 60.0),
+            DailyMetric(today.minusDays(4).toEpochDay(), MetricType.RESTING_HR, SourceBucket.GOOGLE, 62.0),
+            DailyMetric(today.minusDays(3).toEpochDay(), MetricType.RESTING_HR, SourceBucket.GOOGLE, 58.0),
+            DailyMetric(today.minusDays(2).toEpochDay(), MetricType.RESTING_HR, SourceBucket.GOOGLE, 60.0),
+            DailyMetric(today.minusDays(1).toEpochDay(), MetricType.RESTING_HR, SourceBucket.GOOGLE, 60.0),
+            DailyMetric(today.toEpochDay(), MetricType.RESTING_HR, SourceBucket.GOOGLE, 68.0),
+            // Workouts should not show a 5d baseline average
+            DailyMetric(today.minusDays(1).toEpochDay(), MetricType.WORKOUTS, SourceBucket.GOOGLE, 30.0),
+            DailyMetric(today.toEpochDay(), MetricType.WORKOUTS, SourceBucket.GOOGLE, 45.0)
+        )
+
+        val cards = AggregationEngine.buildComparisons(
+            metrics = metrics,
+            enabledMetrics = setOf(MetricType.RESTING_HR, MetricType.WORKOUTS),
+            rangeStart = today,
+            rangeEnd = today,
+            range = TimeRange.DAY
+        )
+        val rhrCard = cards.first { it.metricType == MetricType.RESTING_HR }
+        assertEquals(68.0, rhrCard.google!!.primary, 0.01)
+        assertEquals(60.0, rhrCard.google!!.fiveDayBaseline!!, 0.01)
+
+        val workoutCard = cards.first { it.metricType == MetricType.WORKOUTS }
+        assertNull(workoutCard.google!!.fiveDayBaseline)
+    }
 }

@@ -42,6 +42,12 @@ object AggregationEngine {
         return true
     }
 
+    private val FIVE_DAY_BASELINE_EXCLUDED = setOf(
+        MetricType.WORKOUTS,
+        MetricType.VO2_MAX,
+        MetricType.BODY_TEMPERATURE
+    )
+
     fun buildComparisons(
         metrics: List<DailyMetric>,
         enabledMetrics: Set<MetricType>,
@@ -52,10 +58,19 @@ object AggregationEngine {
     ): List<MetricComparisonCard> {
         val startDay = rangeStart.toEpochDay()
         val endDay = rangeEnd.toEpochDay()
+        val baselineStartDay = startDay - 5L
+        val baselineEndDay = startDay - 1L
 
-        val filtered = metrics.filter {
-            it.epochDay in startDay..endDay &&
-                (it.source == SourceBucket.SAMSUNG || it.source == SourceBucket.GOOGLE)
+        val validSources = metrics.filter {
+            it.source == SourceBucket.SAMSUNG || it.source == SourceBucket.GOOGLE
+        }
+        val filtered = validSources.filter { it.epochDay in startDay..endDay }
+        val priorFiveDaysByType = if (range == TimeRange.DAY) {
+            validSources
+                .filter { it.epochDay in baselineStartDay..baselineEndDay }
+                .groupBy { it.metricType }
+        } else {
+            emptyMap()
         }
 
         val byType = filtered.groupBy { it.metricType }
@@ -68,8 +83,24 @@ object AggregationEngine {
                 val samRows = rows.filter { it.source == SourceBucket.SAMSUNG }
                 val gooRows = rows.filter { it.source == SourceBucket.GOOGLE }
 
-                val samSummary = summarizeSource(type, samRows, range)
-                val gooSummary = summarizeSource(type, gooRows, range)
+                val priorRows = if (range == TimeRange.DAY && type !in FIVE_DAY_BASELINE_EXCLUDED) {
+                    priorFiveDaysByType[type].orEmpty()
+                } else {
+                    emptyList()
+                }
+                val samBaseline = priorRows
+                    .filter { it.source == SourceBucket.SAMSUNG }
+                    .map { it.primaryValue }
+                    .takeIf { it.isNotEmpty() }
+                    ?.average()
+                val gooBaseline = priorRows
+                    .filter { it.source == SourceBucket.GOOGLE }
+                    .map { it.primaryValue }
+                    .takeIf { it.isNotEmpty() }
+                    ?.average()
+
+                val samSummary = summarizeSource(type, samRows, range, samBaseline)
+                val gooSummary = summarizeSource(type, gooRows, range, gooBaseline)
 
                 val (deltaLabel, disagreement) = if (samSummary != null && gooSummary != null) {
                     val diff = samSummary.primary - gooSummary.primary
@@ -107,7 +138,8 @@ object AggregationEngine {
     private fun summarizeSource(
         type: MetricType,
         rows: List<DailyMetric>,
-        range: TimeRange
+        range: TimeRange,
+        fiveDayBaseline: Double?
     ): SourceValueSummary? {
         if (rows.isEmpty()) return null
         val sorted = rows.sortedBy { it.epochDay }
@@ -131,7 +163,8 @@ object AggregationEngine {
             min = minVal,
             max = maxVal,
             daysTracked = sorted.map { it.epochDay }.distinct().size,
-            metadataJson = metadata
+            metadataJson = metadata,
+            fiveDayBaseline = fiveDayBaseline
         )
     }
 

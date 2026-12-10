@@ -258,7 +258,34 @@ private fun SourceColumnBox(
                 overflow = TextOverflow.Ellipsis
             )
         }
+
+        if (range == TimeRange.DAY && summary?.fiveDayBaseline != null) {
+            val baseText = formatFiveDayBaseline(metricType, summary.primary, summary.fiveDayBaseline)
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = baseText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
+}
+
+private fun formatFiveDayBaseline(metricType: MetricType, todayValue: Double, baseline: Double): String {
+    val baseFmt = metricType.formatValue(baseline)
+    val diff = todayValue - baseline
+    val diffLabel = when (metricType) {
+        MetricType.RESTING_HR, MetricType.DAYTIME_HR -> String.format(Locale.US, " (%+.0f)", diff)
+        MetricType.HRV -> String.format(Locale.US, " (%+.0f)", diff)
+        MetricType.SPO2 -> String.format(Locale.US, " (%+.0f%%)", diff)
+        MetricType.SKIN_TEMP -> String.format(Locale.US, " (%+.1f°)", diff)
+        MetricType.RESPIRATORY_RATE -> String.format(Locale.US, " (%+.1f)", diff)
+        MetricType.SLEEP -> String.format(Locale.US, " (%+.0fm)", diff)
+        else -> ""
+    }
+    return "5d avg $baseFmt$diffLabel"
 }
 
 private fun buildSubtitle(metricType: MetricType, summary: SourceValueSummary?, range: TimeRange): String? {
