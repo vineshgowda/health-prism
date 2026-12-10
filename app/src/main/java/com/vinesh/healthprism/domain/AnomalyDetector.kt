@@ -18,7 +18,11 @@ object AnomalyDetector {
     private val EXCLUDED_ACTIVITY_METRICS = setOf(
         MetricType.STEPS,
         MetricType.ACTIVE_CALORIES,
-        MetricType.WORKOUTS
+        MetricType.DISTANCE,
+        MetricType.WORKOUTS,
+        MetricType.FLOORS_CLIMBED,
+        MetricType.HYDRATION,
+        MetricType.NUTRITION
     )
 
     fun detectForDay(
@@ -91,6 +95,17 @@ object AnomalyDetector {
             }
             MetricType.SLEEP -> when {
                 v < 300.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Short Sleep ($src)", "${metric.metricType.formatValue(v)} (< 5h)")
+                else -> null
+            }
+            MetricType.BLOOD_GLUCOSE -> when {
+                v < 70.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.CRITICAL, "Low Blood Glucose ($src)", "${metric.metricType.formatValue(v)} (< 70 mg/dL)")
+                v > 200.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.CRITICAL, "High Blood Glucose ($src)", "${metric.metricType.formatValue(v)} (> 200 mg/dL)")
+                v > 180.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Elevated Blood Glucose ($src)", "${metric.metricType.formatValue(v)} (> 180 mg/dL)")
+                else -> null
+            }
+            MetricType.BODY_TEMPERATURE -> when {
+                v >= 39.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.CRITICAL, "High Fever ($src)", "${metric.metricType.formatValue(v)} (≥ 39.0°C)")
+                v >= 37.8 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Elevated Body Temp ($src)", "${metric.metricType.formatValue(v)} (≥ 37.8°C)")
                 else -> null
             }
             else -> null

@@ -147,4 +147,21 @@ class AnomalyDetectorTest {
         assertEquals(AnomalyReasonType.BASELINE_DRIFT, alerts.first().reasonType)
         assertTrue(alerts.first().detail.contains("dia"))
     }
+
+    @Test
+    fun detectsBloodGlucoseAndBodyTemperatureClinicalBounds() {
+        val metrics = listOf(
+            DailyMetric(today, MetricType.BLOOD_GLUCOSE, SourceBucket.SAMSUNG, 62.0),
+            DailyMetric(today, MetricType.BODY_TEMPERATURE, SourceBucket.GOOGLE, 38.4)
+        )
+        val alerts = AnomalyDetector.detectForDay(
+            epochDay = today,
+            todayMetrics = metrics,
+            historyProvider = { _, _ -> emptyList() },
+            sensitivity = SensitivityLevel.STANDARD
+        )
+        assertEquals(2, alerts.size)
+        assertEquals(AnomalySeverity.CRITICAL, alerts.first { it.metricType == MetricType.BLOOD_GLUCOSE }.severity)
+        assertEquals(AnomalySeverity.WARNING, alerts.first { it.metricType == MetricType.BODY_TEMPERATURE }.severity)
+    }
 }

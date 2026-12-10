@@ -239,7 +239,11 @@ private fun HealthPrismWidgetContent(
                     } else {
                         ""
                     }
-                    val gooVal = card.google?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
+                    val gooVal = if (card.showGoogleColumn) {
+                        card.google?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
+                    } else {
+                        ""
+                    }
 
                     Column(modifier = GlanceModifier.padding(vertical = 3.dp)) {
                         Row(

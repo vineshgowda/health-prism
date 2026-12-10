@@ -3,11 +3,18 @@ package com.vinesh.healthprism.data.hc
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
+import androidx.health.connect.client.records.BloodGlucoseRecord
 import androidx.health.connect.client.records.BloodPressureRecord
 import androidx.health.connect.client.records.BodyFatRecord
+import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.HydrationRecord
+import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
@@ -16,6 +23,7 @@ import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -475,6 +483,161 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                         minValue = sysVals.minOrNull(),
                         maxValue = sysVals.maxOrNull(),
                         sampleCount = recs.size,
+                        sourceUpdatedAtMs = recs.maxOf { it.time.toEpochMilli() }
+                    )
+                )
+            }
+
+        // 13. Distance (km)
+        val distRecords = readAllSafe(client, DistanceRecord::class, startInstant, endInstant, skipped)
+        distRecords
+            .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.DISTANCE,
+                        source = src,
+                        primaryValue = recs.sumOf { it.distance.inKilometers },
+                        sampleCount = recs.size,
+                        sourceUpdatedAtMs = recs.maxOf { it.endTime.toEpochMilli() }
+                    )
+                )
+            }
+
+        // 14. VO2 Max
+        val vo2Records = readAllSafe(client, Vo2MaxRecord::class, startInstant, endInstant, skipped)
+        vo2Records
+            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                val latest = recs.maxBy { it.time }
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.VO2_MAX,
+                        source = src,
+                        primaryValue = latest.vo2MillilitersPerMinuteKilogram,
+                        sampleCount = recs.size,
+                        sourceUpdatedAtMs = latest.time.toEpochMilli()
+                    )
+                )
+            }
+
+        // 15. Basal Metabolic Rate (kcal/day)
+        val bmrRecords = readAllSafe(client, BasalMetabolicRateRecord::class, startInstant, endInstant, skipped)
+        bmrRecords
+            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                val latest = recs.maxBy { it.time }
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.BASAL_METABOLIC_RATE,
+                        source = src,
+                        primaryValue = latest.basalMetabolicRate.inKilocaloriesPerDay,
+                        sampleCount = recs.size,
+                        sourceUpdatedAtMs = latest.time.toEpochMilli()
+                    )
+                )
+            }
+
+        // 16. Floors Climbed
+        val floorRecords = readAllSafe(client, FloorsClimbedRecord::class, startInstant, endInstant, skipped)
+        floorRecords
+            .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.FLOORS_CLIMBED,
+                        source = src,
+                        primaryValue = recs.sumOf { it.floors },
+                        sampleCount = recs.size,
+                        sourceUpdatedAtMs = recs.maxOf { it.endTime.toEpochMilli() }
+                    )
+                )
+            }
+
+        // 17. Hydration (liters)
+        val hydrationRecords = readAllSafe(client, HydrationRecord::class, startInstant, endInstant, skipped)
+        hydrationRecords
+            .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.HYDRATION,
+                        source = src,
+                        primaryValue = recs.sumOf { it.volume.inLiters },
+                        sampleCount = recs.size,
+                        sourceUpdatedAtMs = recs.maxOf { it.endTime.toEpochMilli() }
+                    )
+                )
+            }
+
+        // 18. Nutrition (kcal intake)
+        val nutritionRecords = readAllSafe(client, NutritionRecord::class, startInstant, endInstant, skipped)
+        nutritionRecords
+            .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                val totalKcal = recs.sumOf { it.energy?.inKilocalories ?: 0.0 }
+                if (totalKcal > 0.0) {
+                    metrics.add(
+                        DailyMetric(
+                            epochDay = day,
+                            metricType = MetricType.NUTRITION,
+                            source = src,
+                            primaryValue = totalKcal,
+                            sampleCount = recs.size,
+                            sourceUpdatedAtMs = recs.maxOf { it.endTime.toEpochMilli() }
+                        )
+                    )
+                }
+            }
+
+        // 19. Blood Glucose (mg/dL)
+        val glucoseRecords = readAllSafe(client, BloodGlucoseRecord::class, startInstant, endInstant, skipped)
+        glucoseRecords
+            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                val vals = recs.map { it.level.inMilligramsPerDeciliter }
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.BLOOD_GLUCOSE,
+                        source = src,
+                        primaryValue = vals.average(),
+                        minValue = vals.minOrNull(),
+                        maxValue = vals.maxOrNull(),
+                        sampleCount = vals.size,
+                        sourceUpdatedAtMs = recs.maxOf { it.time.toEpochMilli() }
+                    )
+                )
+            }
+
+        // 20. Body Temperature (°C)
+        val bodyTempRecords = readAllSafe(client, BodyTemperatureRecord::class, startInstant, endInstant, skipped)
+        bodyTempRecords
+            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                val (day, src) = key
+                val vals = recs.map { it.temperature.inCelsius }
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.BODY_TEMPERATURE,
+                        source = src,
+                        primaryValue = vals.average(),
+                        minValue = vals.minOrNull(),
+                        maxValue = vals.maxOrNull(),
+                        sampleCount = vals.size,
                         sourceUpdatedAtMs = recs.maxOf { it.time.toEpochMilli() }
                     )
                 )

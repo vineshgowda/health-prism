@@ -10,8 +10,8 @@ import org.junit.Test
 class HealthModelsTest {
 
     @Test
-    fun metricCatalogHasExactTwelveMetrics() {
-        assertEquals(12, MetricType.entries.size)
+    fun metricCatalogHasAllTwentyHealthConnectMetrics() {
+        assertEquals(20, MetricType.entries.size)
     }
 
     @Test
@@ -22,7 +22,8 @@ class HealthModelsTest {
             MetricType.RESTING_HR,
             MetricType.SPO2,
             MetricType.SKIN_TEMP,
-            MetricType.RESPIRATORY_RATE
+            MetricType.RESPIRATORY_RATE,
+            MetricType.BODY_TEMPERATURE
         )
         assertEquals(expected, MetricType.morningMetrics().toSet())
         assertTrue(MetricType.morningMetrics().all { it.context == MetricContext.MORNING })
@@ -33,10 +34,17 @@ class HealthModelsTest {
         val expected = setOf(
             MetricType.STEPS,
             MetricType.ACTIVE_CALORIES,
+            MetricType.DISTANCE,
             MetricType.WORKOUTS,
             MetricType.DAYTIME_HR,
+            MetricType.VO2_MAX,
+            MetricType.BASAL_METABOLIC_RATE,
+            MetricType.FLOORS_CLIMBED,
+            MetricType.HYDRATION,
+            MetricType.NUTRITION,
             MetricType.WEIGHT_BODY_FAT,
-            MetricType.BLOOD_PRESSURE
+            MetricType.BLOOD_PRESSURE,
+            MetricType.BLOOD_GLUCOSE
         )
         assertEquals(expected, MetricType.eveningMetrics().toSet())
         assertTrue(MetricType.eveningMetrics().all { it.context == MetricContext.EVENING })
@@ -113,5 +121,18 @@ class HealthModelsTest {
             sparkline = emptyList()
         )
         assertEquals(true, dualCard.showSamsungColumn)
+        assertEquals(true, dualCard.showGoogleColumn)
+
+        val samsungOnlyBmr = com.vinesh.healthprism.domain.model.MetricComparisonCard(
+            metricType = MetricType.BASAL_METABOLIC_RATE,
+            samsung = com.vinesh.healthprism.domain.model.SourceValueSummary(1720.0),
+            google = null,
+            deltaLabel = null,
+            hasSourceDisagreement = false,
+            anomalies = emptyList(),
+            sparkline = emptyList()
+        )
+        assertEquals(true, samsungOnlyBmr.showSamsungColumn)
+        assertEquals(false, samsungOnlyBmr.showGoogleColumn)
     }
 }
