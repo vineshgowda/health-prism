@@ -1,10 +1,12 @@
 package com.vinesh.healthprism
 
 import android.app.Application
+import androidx.glance.appwidget.updateAll
 import com.vinesh.healthprism.data.db.HealthPrismDatabase
 import com.vinesh.healthprism.data.hc.HealthConnectReader
 import com.vinesh.healthprism.data.prefs.PreferencesRepository
 import com.vinesh.healthprism.domain.SyncCoordinator
+import com.vinesh.healthprism.widget.HealthPrismWidget
 import com.vinesh.healthprism.worker.PingNotificationBuilder
 import com.vinesh.healthprism.worker.ScheduleManager
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +36,9 @@ class HealthPrismApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        widgetUpdater = {
+            runCatching { HealthPrismWidget().updateAll(this@HealthPrismApp) }
+        }
         PingNotificationBuilder.ensureChannels(this)
         appScope.launch {
             val prefs = preferences.current()

@@ -81,5 +81,18 @@
             </intent-filter>
         </receiver>
 
+        <!-- Full-page Jetpack Glance home-screen widget -->
+        <receiver
+            android:name=".widget.HealthPrismWidgetReceiver"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/health_prism_widget_info" />
+        </receiver>
+
     </application>
 </manifest>
