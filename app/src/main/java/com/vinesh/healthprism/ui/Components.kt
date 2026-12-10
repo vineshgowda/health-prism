@@ -1,6 +1,7 @@
 package com.vinesh.healthprism.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,10 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vinesh.healthprism.R
 import com.vinesh.healthprism.domain.model.AnomalyAlert
 import com.vinesh.healthprism.domain.model.AnomalySeverity
 import com.vinesh.healthprism.domain.model.MetricComparisonCard
@@ -159,7 +162,7 @@ fun ComparisonMetricCard(
                 if (card.showSamsungColumn) {
                     SourceColumnBox(
                         label = "Samsung",
-                        accentColor = PrismColors.SamsungSapphire,
+                        iconRes = R.drawable.ic_source_samsung,
                         metricType = card.metricType,
                         summary = card.samsung,
                         range = range,
@@ -170,7 +173,7 @@ fun ComparisonMetricCard(
                 if (card.showGoogleColumn) {
                     SourceColumnBox(
                         label = "Google",
-                        accentColor = PrismColors.GoogleEmerald,
+                        iconRes = R.drawable.ic_source_google,
                         metricType = card.metricType,
                         summary = card.google,
                         range = range,
@@ -191,7 +194,7 @@ fun ComparisonMetricCard(
 @Composable
 private fun SourceColumnBox(
     label: String,
-    accentColor: Color,
+    iconRes: Int,
     metricType: MetricType,
     summary: SourceValueSummary?,
     range: TimeRange,
@@ -211,11 +214,10 @@ private fun SourceColumnBox(
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(accentColor)
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = label,
+                modifier = Modifier.size(16.dp)
             )
             Spacer(Modifier.width(6.dp))
             Text(

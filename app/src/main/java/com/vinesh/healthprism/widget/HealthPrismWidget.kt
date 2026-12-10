@@ -7,6 +7,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
@@ -29,6 +31,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -36,6 +39,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.vinesh.healthprism.HealthPrismApp
 import com.vinesh.healthprism.MainActivity
+import com.vinesh.healthprism.R
 import com.vinesh.healthprism.domain.AggregationEngine
 import com.vinesh.healthprism.domain.model.AnomalyAlert
 import com.vinesh.healthprism.domain.model.AnomalySeverity
@@ -198,16 +202,36 @@ private fun HealthPrismWidgetContent(
                 style = TextStyle(color = WidgetTextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold),
                 modifier = GlanceModifier.defaultWeight()
             )
-            Text(
-                text = "● Samsung",
-                style = TextStyle(color = WidgetSamsung, fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                modifier = GlanceModifier.width(84.dp)
-            )
-            Text(
-                text = "● Google",
-                style = TextStyle(color = WidgetGoogle, fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                modifier = GlanceModifier.width(84.dp)
-            )
+            Row(
+                modifier = GlanceModifier.width(84.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_source_samsung),
+                    contentDescription = "Samsung",
+                    modifier = GlanceModifier.size(14.dp)
+                )
+                Spacer(GlanceModifier.width(4.dp))
+                Text(
+                    text = "Samsung",
+                    style = TextStyle(color = WidgetSamsung, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                )
+            }
+            Row(
+                modifier = GlanceModifier.width(84.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_source_google),
+                    contentDescription = "Google",
+                    modifier = GlanceModifier.size(14.dp)
+                )
+                Spacer(GlanceModifier.width(4.dp))
+                Text(
+                    text = "Google",
+                    style = TextStyle(color = WidgetGoogle, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                )
+            }
         }
 
         if (HealthPrismWidgetState.shouldShowEmptyState(cards)) {

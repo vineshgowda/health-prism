@@ -1,6 +1,7 @@
 package com.vinesh.healthprism.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,8 +44,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.vinesh.healthprism.R
 import com.vinesh.healthprism.domain.model.MetricContext
 import com.vinesh.healthprism.domain.model.TimeRange
 import com.vinesh.healthprism.ui.theme.PrismColors
@@ -268,14 +271,22 @@ fun DashboardScreen(
 
 @Composable
 private fun SourceLegendDots() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(PrismColors.SamsungSapphire))
+            Image(
+                painter = painterResource(id = R.drawable.ic_source_samsung),
+                contentDescription = "Samsung",
+                modifier = Modifier.size(15.dp)
+            )
             Spacer(Modifier.width(4.dp))
             Text("Sam", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(PrismColors.GoogleEmerald))
+            Image(
+                painter = painterResource(id = R.drawable.ic_source_google),
+                contentDescription = "Google",
+                modifier = Modifier.size(15.dp)
+            )
             Spacer(Modifier.width(4.dp))
             Text("Goo", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
