@@ -59,6 +59,11 @@ private val WidgetGoogle = ColorProvider(Color(0xFF34D399))
 private val WidgetAmber = ColorProvider(Color(0xFFF59E0B))
 private val WidgetRose = ColorProvider(Color(0xFFF43F5E))
 
+object HealthPrismWidgetState {
+    fun shouldShowEmptyState(cards: List<MetricComparisonCard>): Boolean =
+        cards.isEmpty() || cards.none { it.samsung != null || it.google != null }
+}
+
 class HealthPrismWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -205,7 +210,7 @@ private fun HealthPrismWidgetContent(
             )
         }
 
-        if (cards.isEmpty()) {
+        if (HealthPrismWidgetState.shouldShowEmptyState(cards)) {
             Box(
                 modifier = GlanceModifier
                     .fillMaxSize()

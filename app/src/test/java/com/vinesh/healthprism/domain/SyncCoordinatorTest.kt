@@ -93,6 +93,40 @@ class SyncCoordinatorTest {
         assertEquals(30L, ChronoUnit.DAYS.between(earliest2, today))
         assertTrue(prefs2.current().initialBackfillDone)
     }
+
+    @Test
+    fun reSyncDeletesStaleRowsWhenSourceOverrideChanges() = runTest {
+        val now = ZonedDateTime.of(2026, 12, 10, 10, 0, 0, 0, zone)
+        val today = now.toLocalDate()
+        val fakeDao = InMemoryHealthPrismDao()
+        val fakePrefs = InMemoryPreferencesStore()
+
+        var emitGoogle = true
+        val fakeHc = FakeHealthConnectDataSource(
+            granted = HealthConnectPermissions.metricReadPermissions,
+            bundleProvider = { _, _ ->
+                val src = if (emitGoogle) SourceBucket.GOOGLE else SourceBucket.SAMSUNG
+                RawDaySyncBundle(
+                    metrics = listOf(DailyMetric(today.toEpochDay(), MetricType.STEPS, src, 5000.0)),
+                    overnightSleeps = emptyList(),
+                    discoveredPackages = setOf("com.fitbit.FitbitMobile"),
+                    skippedRecordTypes = emptyList()
+                )
+            }
+        )
+
+        val coordinator = SyncCoordinator(fakeHc, fakeDao, fakePrefs)
+        coordinator.syncRecent("MANUAL", now)
+        assertEquals(1, fakeDao.getMetricsInRange(today.toEpochDay(), today.toEpochDay()).size)
+        assertEquals(SourceBucket.GOOGLE.name, fakeDao.getMetricsInRange(today.toEpochDay(), today.toEpochDay()).single().source)
+
+        // Remap source from GOOGLE -> SAMSUNG and re-sync: stale GOOGLE row MUST be gone
+        emitGoogle = false
+        coordinator.syncRecent("MANUAL", now)
+        val after = fakeDao.getMetricsInRange(today.toEpochDay(), today.toEpochDay())
+        assertEquals(1, after.size)
+        assertEquals(SourceBucket.SAMSUNG.name, after.single().source)
+    }
 }
 
 private class FakeHealthConnectDataSource(
@@ -124,6 +158,10 @@ private class InMemoryHealthPrismDao : HealthPrismDao {
         val map = metrics.value.associateBy { Triple(it.epochDay, it.metricType, it.source) }.toMutableMap()
         items.forEach { map[Triple(it.epochDay, it.metricType, it.source)] = it }
         metrics.value = map.values.toList()
+    }
+
+    override suspend fun deleteMetricsInRange(startEpochDay: Long, endEpochDay: Long) {
+        metrics.value = metrics.value.filterNot { it.epochDay in startEpochDay..endEpochDay }
     }
 
     override fun observeMetricsInRange(startEpochDay: Long, endEpochDay: Long): Flow<List<DailyMetricEntity>> =

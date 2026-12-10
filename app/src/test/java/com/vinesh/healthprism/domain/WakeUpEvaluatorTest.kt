@@ -155,4 +155,15 @@ class WakeUpEvaluatorTest {
         )
         assertEquals(WakeDecisionType.SKIP_NO_OVERNIGHT_DATA, withoutVitals.type)
     }
+
+    @Test
+    fun shortNapSleepRowAloneDoesNotCountAsFallbackOvernightVitals() {
+        val napOnly = listOf(
+            com.vinesh.healthprism.domain.model.DailyMetric(20797L, com.vinesh.healthprism.domain.model.MetricType.SLEEP, SourceBucket.SAMSUNG, 45.0)
+        )
+        assertEquals(false, WakeUpEvaluator.hasNonSleepOvernightVitals(napOnly))
+
+        val withHrv = napOnly + com.vinesh.healthprism.domain.model.DailyMetric(20797L, com.vinesh.healthprism.domain.model.MetricType.HRV, SourceBucket.SAMSUNG, 54.0)
+        assertEquals(true, WakeUpEvaluator.hasNonSleepOvernightVitals(withHrv))
+    }
 }

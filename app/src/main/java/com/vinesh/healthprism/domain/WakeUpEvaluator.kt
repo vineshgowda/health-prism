@@ -29,6 +29,17 @@ object WakeUpEvaluator {
 
     private const val MIN_OVERNIGHT_SLEEP_MINUTES = 180L
 
+    /**
+     * Spec §5.4: Fallback overnight vitals exclude SLEEP so a short daytime/morning nap
+     * cannot falsely trigger a Morning Wake-Up Ping at fallback time.
+     */
+    fun hasNonSleepOvernightVitals(todayMetrics: List<com.vinesh.healthprism.domain.model.DailyMetric>): Boolean =
+        todayMetrics.any {
+            it.metricType.context == com.vinesh.healthprism.domain.model.MetricContext.MORNING &&
+                it.metricType != com.vinesh.healthprism.domain.model.MetricType.SLEEP &&
+                (it.source == SourceBucket.SAMSUNG || it.source == SourceBucket.GOOGLE)
+        }
+
     fun evaluate(
         now: ZonedDateTime,
         lastMorningPingEpochDay: Long?,

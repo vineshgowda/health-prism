@@ -30,6 +30,36 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.reflect.KClass
 
+object HealthConnectSlicing {
+    fun attributeOvernightVitalDay(
+        sampleTime: Instant,
+        source: SourceBucket,
+        sleepWindows: Map<Pair<Long, SourceBucket>, Pair<Instant, Instant>>,
+        zoneId: ZoneId
+    ): Long {
+        // Match against any overnight sleep window for this source (handles pre-midnight samples cleanly).
+        for ((key, win) in sleepWindows) {
+            if (key.second == source) {
+                val padStart = win.first.minus(Duration.ofMinutes(30))
+                val padEnd = win.second.plus(Duration.ofMinutes(30))
+                if (!sampleTime.isBefore(padStart) && !sampleTime.isAfter(padEnd)) {
+                    return key.first
+                }
+            }
+        }
+        return sampleTime.atZone(zoneId).toLocalDate().toEpochDay()
+    }
+
+    fun selectDaytimeHeartRate(
+        samples: List<Pair<Instant, Double>>,
+        sleepEnd: Instant?,
+        zoneId: ZoneId
+    ): List<Pair<Instant, Double>> = samples.filter { (time, _) ->
+        if (sleepEnd != null) time.isAfter(sleepEnd)
+        else time.atZone(zoneId).hour >= 7
+    }
+}
+
 class HealthConnectReader(private val context: Context) : HealthConnectDataSource {
 
     private fun clientOrNull(): HealthConnectClient? = runCatching {
@@ -161,10 +191,15 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
             return hour in 0..10
         }
 
-        // 2. Overnight HRV
-        val hrvRecords = readAllSafe(client, HeartRateVariabilityRmssdRecord::class, startInstant, endInstant, skipped)
+        // 2. Overnight HRV (query from sleepStartInstant so pre-midnight sleep HRV attributes to wake-up day)
+        val hrvRecords = readAllSafe(client, HeartRateVariabilityRmssdRecord::class, sleepStartInstant, endInstant, skipped)
         hrvRecords
-            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .groupBy { rec ->
+                val src = classify(rec.metadata.dataOrigin.packageName)
+                val day = HealthConnectSlicing.attributeOvernightVitalDay(rec.time, src, sleepWindowsByDayAndSource, zoneId)
+                day to src
+            }
+            .filterKeys { (day, _) -> day in startEpochDay..endEpochDay }
             .forEach { (key, recs) ->
                 val (day, src) = key
                 val overnight = recs.filter { isInOvernightSlice(day, src, it.time) }.ifEmpty { recs }
@@ -204,10 +239,15 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 )
             }
 
-        // 4. Overnight SpO2
-        val spo2Records = readAllSafe(client, OxygenSaturationRecord::class, startInstant, endInstant, skipped)
+        // 4. Overnight SpO2 (query from sleepStartInstant so pre-midnight sleep SpO2 attributes to wake-up day)
+        val spo2Records = readAllSafe(client, OxygenSaturationRecord::class, sleepStartInstant, endInstant, skipped)
         spo2Records
-            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .groupBy { rec ->
+                val src = classify(rec.metadata.dataOrigin.packageName)
+                val day = HealthConnectSlicing.attributeOvernightVitalDay(rec.time, src, sleepWindowsByDayAndSource, zoneId)
+                day to src
+            }
+            .filterKeys { (day, _) -> day in startEpochDay..endEpochDay }
             .forEach { (key, recs) ->
                 val (day, src) = key
                 val overnight = recs.filter { isInOvernightSlice(day, src, it.time) }.ifEmpty { recs }
@@ -250,10 +290,15 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 }
             }
 
-        // 6. Respiratory Rate
-        val respRecords = readAllSafe(client, RespiratoryRateRecord::class, startInstant, endInstant, skipped)
+        // 6. Respiratory Rate (query from sleepStartInstant so pre-midnight sleep samples attribute to wake-up day)
+        val respRecords = readAllSafe(client, RespiratoryRateRecord::class, sleepStartInstant, endInstant, skipped)
         respRecords
-            .groupBy { it.time.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .groupBy { rec ->
+                val src = classify(rec.metadata.dataOrigin.packageName)
+                val day = HealthConnectSlicing.attributeOvernightVitalDay(rec.time, src, sleepWindowsByDayAndSource, zoneId)
+                day to src
+            }
+            .filterKeys { (day, _) -> day in startEpochDay..endEpochDay }
             .forEach { (key, recs) ->
                 val (day, src) = key
                 val overnight = recs.filter { isInOvernightSlice(day, src, it.time) }.ifEmpty { recs }
@@ -343,23 +388,26 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 .forEach { (key, pts) ->
                     val (day, src) = key
                     val sleepEnd = sleepWindowsByDayAndSource[day to src]?.second
-                    val daytime = pts.filter { pt ->
-                        if (sleepEnd != null) pt.time.isAfter(sleepEnd)
-                        else pt.time.atZone(zoneId).hour >= 7
-                    }.ifEmpty { pts }
-                    val vals = daytime.map { it.bpm }
-                    metrics.add(
-                        DailyMetric(
-                            epochDay = day,
-                            metricType = MetricType.DAYTIME_HR,
-                            source = src,
-                            primaryValue = vals.average(),
-                            minValue = vals.minOrNull(),
-                            maxValue = vals.maxOrNull(),
-                            sampleCount = vals.size,
-                            sourceUpdatedAtMs = daytime.maxOf { it.time.toEpochMilli() }
-                        )
+                    val daytime = HealthConnectSlicing.selectDaytimeHeartRate(
+                        samples = pts.map { it.time to it.bpm },
+                        sleepEnd = sleepEnd,
+                        zoneId = zoneId
                     )
+                    if (daytime.isNotEmpty()) {
+                        val vals = daytime.map { it.second }
+                        metrics.add(
+                            DailyMetric(
+                                epochDay = day,
+                                metricType = MetricType.DAYTIME_HR,
+                                source = src,
+                                primaryValue = vals.average(),
+                                minValue = vals.minOrNull(),
+                                maxValue = vals.maxOrNull(),
+                                sampleCount = vals.size,
+                                sourceUpdatedAtMs = daytime.maxOf { it.first.toEpochMilli() }
+                            )
+                        )
+                    }
                 }
         }
 

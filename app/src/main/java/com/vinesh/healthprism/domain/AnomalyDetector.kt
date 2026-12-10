@@ -25,7 +25,8 @@ object AnomalyDetector {
         epochDay: Long,
         todayMetrics: List<DailyMetric>,
         historyProvider: (MetricType, SourceBucket) -> List<Double>,
-        sensitivity: SensitivityLevel
+        sensitivity: SensitivityLevel,
+        secondaryHistoryProvider: (MetricType, SourceBucket) -> List<Double> = { _, _ -> emptyList() }
     ): List<AnomalyAlert> {
         val alerts = mutableListOf<AnomalyAlert>()
 
@@ -42,8 +43,10 @@ object AnomalyDetector {
 
             val history = historyProvider(metric.metricType, metric.source)
                 .filter { !it.isNaN() && !it.isInfinite() }
+            val secondaryHistory = secondaryHistoryProvider(metric.metricType, metric.source)
+                .filter { !it.isNaN() && !it.isInfinite() }
             if (history.size >= MIN_BASELINE_DAYS) {
-                checkBaselineDrift(epochDay, metric, history, sensitivity)?.let { alerts.add(it) }
+                checkBaselineDrift(epochDay, metric, history, secondaryHistory, sensitivity)?.let { alerts.add(it) }
             }
         }
 
@@ -98,6 +101,7 @@ object AnomalyDetector {
         epochDay: Long,
         metric: DailyMetric,
         history: List<Double>,
+        secondaryHistory: List<Double>,
         sensitivity: SensitivityLevel
     ): AnomalyAlert? {
         val mean = history.average()
@@ -157,9 +161,21 @@ object AnomalyDetector {
                 } else null
             }
             MetricType.BLOOD_PRESSURE -> {
-                if (delta >= 12.0 && exceedsSigma(delta)) {
-                    "${type.formatValue(v, metric.secondaryValue)} (${String.format(Locale.US, "%+.0f", delta)} sys vs avg)"
+                val sysFlag = delta >= 12.0 && exceedsSigma(delta)
+                val diaVal = metric.secondaryValue
+                val diaFlag = if (diaVal != null && secondaryHistory.size >= MIN_BASELINE_DAYS) {
+                    val diaMean = secondaryHistory.average()
+                    val diaStd = sqrt(secondaryHistory.map { (it - diaMean) * (it - diaMean) }.average())
+                    val diaDelta = diaVal - diaMean
+                    val diaExceeds = if (diaStd <= 1e-9) diaDelta > 0.0 else diaDelta > k * diaStd
+                    if (diaDelta >= 8.0 && diaExceeds) diaDelta else null
                 } else null
+
+                when {
+                    sysFlag -> "${type.formatValue(v, diaVal)} (${String.format(Locale.US, "%+.0f", delta)} sys vs avg)"
+                    diaFlag != null -> "${type.formatValue(v, diaVal)} (${String.format(Locale.US, "%+.0f", diaFlag)} dia vs avg)"
+                    else -> null
+                }
             }
             MetricType.WEIGHT_BODY_FAT -> {
                 if (absDelta >= 2.0) {

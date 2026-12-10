@@ -61,4 +61,20 @@ class HealthModelsTest {
         assertEquals(2.0, SensitivityLevel.STANDARD.sigmaMultiplier, 0.0001)
         assertEquals(1.5, SensitivityLevel.SENSITIVE.sigmaMultiplier, 0.0001)
     }
+
+    @Test
+    fun widgetEmptyStateIsTrueWhenAllCardsHaveNoSourceValues() {
+        val emptyCards = MetricType.defaultWidgetMetrics().map {
+            com.vinesh.healthprism.domain.model.MetricComparisonCard(
+                metricType = it,
+                samsung = null,
+                google = null,
+                deltaLabel = null,
+                hasSourceDisagreement = false,
+                anomalies = emptyList(),
+                sparkline = emptyList()
+            )
+        }
+        assertTrue(com.vinesh.healthprism.widget.HealthPrismWidgetState.shouldShowEmptyState(emptyCards))
+    }
 }

@@ -7,8 +7,9 @@ import com.vinesh.healthprism.HealthPrismApp
 import com.vinesh.healthprism.domain.AggregationEngine
 import com.vinesh.healthprism.domain.WakeDecisionType
 import com.vinesh.healthprism.domain.WakeUpEvaluator
-import com.vinesh.healthprism.domain.model.MetricContext
 import com.vinesh.healthprism.domain.model.TimeRange
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
 
 class HourlySyncWorker(
@@ -29,19 +30,21 @@ class HourlySyncWorker(
     }
 
     companion object {
+        private val morningEvalMutex = Mutex()
+
         suspend fun evaluateMorningWakeAndNotify(
             context: Context,
             app: HealthPrismApp,
             overnightSleeps: List<com.vinesh.healthprism.domain.SleepSyncSignal>,
             now: ZonedDateTime
-        ) {
+        ) = morningEvalMutex.withLock {
             val prefs = app.preferences.current()
-            if (!prefs.morningPingEnabled) return
+            if (!prefs.morningPingEnabled) return@withLock
 
             val today = now.toLocalDate()
             val todayEpoch = today.toEpochDay()
             val todayMetrics = app.database.dao().getMetricsInRange(todayEpoch, todayEpoch).mapNotNull { it.toDomain() }
-            val hasOvernightVitals = todayMetrics.any { it.metricType.context == MetricContext.MORNING }
+            val hasOvernightVitals = WakeUpEvaluator.hasNonSleepOvernightVitals(todayMetrics)
 
             val firstWakeMs = if (prefs.firstWakeDetectedEpochDay == todayEpoch) prefs.firstWakeDetectedAtMs else null
             val decision = WakeUpEvaluator.evaluate(

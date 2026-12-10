@@ -280,7 +280,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     fun setSourceOverride(packageName: String, bucket: SourceBucket?) {
         viewModelScope.launch {
             prefs.setSourceOverride(packageName, bucket)
-            syncNow("MANUAL")
+            triggerBackfill()
         }
     }
 

@@ -49,9 +49,11 @@ class SyncCoordinator(
                 zoneId = now.zone
             )
 
-            if (bundle.metrics.isNotEmpty()) {
-                dao.upsertMetrics(bundle.metrics.map { DailyMetricEntity.fromDomain(it, nowMs) })
-            }
+            dao.replaceMetricsInRange(
+                startEpochDay = yesterday.toEpochDay(),
+                endEpochDay = today.toEpochDay(),
+                items = bundle.metrics.map { DailyMetricEntity.fromDomain(it, nowMs) }
+            )
             bundle.discoveredPackages.forEach { pkg ->
                 dao.upsertDiscoveredSource(DiscoveredSourceEntity(pkg, nowMs))
             }
@@ -118,10 +120,12 @@ class SyncCoordinator(
                     overrides = userPrefs.sourceOverrides,
                     zoneId = now.zone
                 )
-                if (bundle.metrics.isNotEmpty()) {
-                    dao.upsertMetrics(bundle.metrics.map { DailyMetricEntity.fromDomain(it, nowMs) })
-                    totalWritten += bundle.metrics.size
-                }
+                dao.replaceMetricsInRange(
+                    startEpochDay = chunkStart.toEpochDay(),
+                    endEpochDay = cursorEnd.toEpochDay(),
+                    items = bundle.metrics.map { DailyMetricEntity.fromDomain(it, nowMs) }
+                )
+                totalWritten += bundle.metrics.size
                 bundle.discoveredPackages.forEach { pkg ->
                     dao.upsertDiscoveredSource(DiscoveredSourceEntity(pkg, nowMs))
                 }
@@ -165,24 +169,28 @@ class SyncCoordinator(
         nowMs: Long
     ): List<AnomalyAlert> {
         val historyStart = todayEpoch - 30L
-        val historyCache = mutableMapOf<Pair<String, String>, List<Double>>()
+        val primaryHistoryCache = mutableMapOf<Pair<String, String>, List<Double>>()
+        val secondaryHistoryCache = mutableMapOf<Pair<String, String>, List<Double>>()
 
         for (m in todayMetrics) {
             val key = m.metricType.name to m.source.name
-            if (key !in historyCache) {
-                historyCache[key] = dao.getMetricHistoryForBaseline(
+            if (key !in primaryHistoryCache) {
+                val rows = dao.getMetricHistoryForBaseline(
                     metricType = m.metricType.name,
                     source = m.source.name,
                     startEpochDay = historyStart,
                     endEpochDayExclusive = todayEpoch
-                ).map { it.primaryValue }
+                )
+                primaryHistoryCache[key] = rows.map { it.primaryValue }
+                secondaryHistoryCache[key] = rows.mapNotNull { it.secondaryValue }
             }
         }
 
         val alerts = AnomalyDetector.detectForDay(
             epochDay = todayEpoch,
             todayMetrics = todayMetrics,
-            historyProvider = { type, src -> historyCache[type.name to src.name].orEmpty() },
+            historyProvider = { type, src -> primaryHistoryCache[type.name to src.name].orEmpty() },
+            secondaryHistoryProvider = { type, src -> secondaryHistoryCache[type.name to src.name].orEmpty() },
             sensitivity = sensitivity
         )
 

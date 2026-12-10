@@ -13,6 +13,21 @@ interface HealthPrismDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertMetrics(items: List<DailyMetricEntity>)
 
+    @Query("DELETE FROM daily_metric_summaries WHERE epochDay BETWEEN :startEpochDay AND :endEpochDay")
+    suspend fun deleteMetricsInRange(startEpochDay: Long, endEpochDay: Long)
+
+    @Transaction
+    suspend fun replaceMetricsInRange(
+        startEpochDay: Long,
+        endEpochDay: Long,
+        items: List<DailyMetricEntity>
+    ) {
+        deleteMetricsInRange(startEpochDay, endEpochDay)
+        if (items.isNotEmpty()) {
+            upsertMetrics(items)
+        }
+    }
+
     @Query("SELECT * FROM daily_metric_summaries WHERE epochDay BETWEEN :startEpochDay AND :endEpochDay ORDER BY epochDay ASC")
     fun observeMetricsInRange(startEpochDay: Long, endEpochDay: Long): Flow<List<DailyMetricEntity>>
 
