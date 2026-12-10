@@ -156,15 +156,17 @@ fun ComparisonMetricCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SourceColumnBox(
-                    label = "Samsung",
-                    accentColor = PrismColors.SamsungSapphire,
-                    metricType = card.metricType,
-                    summary = card.samsung,
-                    range = range,
-                    flagged = samsungFlagged,
-                    modifier = Modifier.weight(1f)
-                )
+                if (card.showSamsungColumn) {
+                    SourceColumnBox(
+                        label = "Samsung",
+                        accentColor = PrismColors.SamsungSapphire,
+                        metricType = card.metricType,
+                        summary = card.samsung,
+                        range = range,
+                        flagged = samsungFlagged,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 SourceColumnBox(
                     label = "Google",
                     accentColor = PrismColors.GoogleEmerald,

@@ -77,4 +77,41 @@ class HealthModelsTest {
         }
         assertTrue(com.vinesh.healthprism.widget.HealthPrismWidgetState.shouldShowEmptyState(emptyCards))
     }
+
+    @Test
+    fun samsungUnsupportedMetricsHideSamsungColumnUnlessDataExists() {
+        val googleOnly = setOf(
+            MetricType.HRV,
+            MetricType.RESTING_HR,
+            MetricType.SKIN_TEMP,
+            MetricType.RESPIRATORY_RATE
+        )
+        googleOnly.forEach { metric ->
+            assertEquals(false, metric.supportedBySamsungHealthConnect)
+            val cardNoSam = com.vinesh.healthprism.domain.model.MetricComparisonCard(
+                metricType = metric,
+                samsung = null,
+                google = com.vinesh.healthprism.domain.model.SourceValueSummary(50.0),
+                deltaLabel = null,
+                hasSourceDisagreement = false,
+                anomalies = emptyList(),
+                sparkline = emptyList()
+            )
+            assertEquals(false, cardNoSam.showSamsungColumn)
+
+            val cardWithSam = cardNoSam.copy(samsung = com.vinesh.healthprism.domain.model.SourceValueSummary(48.0))
+            assertEquals(true, cardWithSam.showSamsungColumn)
+        }
+
+        val dualCard = com.vinesh.healthprism.domain.model.MetricComparisonCard(
+            metricType = MetricType.STEPS,
+            samsung = null,
+            google = com.vinesh.healthprism.domain.model.SourceValueSummary(6000.0),
+            deltaLabel = null,
+            hasSourceDisagreement = false,
+            anomalies = emptyList(),
+            sparkline = emptyList()
+        )
+        assertEquals(true, dualCard.showSamsungColumn)
+    }
 }

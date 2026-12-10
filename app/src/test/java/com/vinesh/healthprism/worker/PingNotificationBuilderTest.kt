@@ -58,7 +58,7 @@ class PingNotificationBuilderTest {
 
         // Must NEVER include daytime/evening metrics or daytime anomalies
         assertFalse(body.contains("Steps"))
-        assertFalse(body.contains("Active Cal"))
+        assertFalse(body.contains("Calories"))
         assertFalse(body.contains("Workouts"))
         assertFalse(body.contains("Day HR"))
         assertFalse(body.contains("Weight"))
@@ -77,7 +77,7 @@ class PingNotificationBuilderTest {
         assertTrue(content.hasAbnormalities)
         assertTrue(content.lines.first().startsWith("⚠"))
         assertTrue(body.contains("Steps"))
-        assertTrue(body.contains("Active Cal"))
+        assertTrue(body.contains("Calories"))
         assertTrue(body.contains("Workouts"))
         assertTrue(body.contains("Day HR"))
 
@@ -88,5 +88,19 @@ class PingNotificationBuilderTest {
         assertFalse(body.contains("SpO₂"))
         assertFalse(body.contains("Skin Temp"))
         assertFalse(body.contains("Resp Rate"))
+    }
+
+    @Test
+    fun googleOnlyMorningMetricsOmitSamsungPlaceholderInPing() {
+        val cards = listOf(
+            card(MetricType.HRV, null, 50.0),
+            card(MetricType.RESTING_HR, null, 68.0)
+        )
+        val content = PingNotificationBuilder.buildMorningContent(cards, emptyList())
+        val body = content.lines.joinToString("\n")
+
+        assertTrue(body.contains("HRV: Goo 50 ms"))
+        assertTrue(body.contains("Resting HR: Goo 68 bpm"))
+        assertFalse(body.contains("Sam —"))
     }
 }

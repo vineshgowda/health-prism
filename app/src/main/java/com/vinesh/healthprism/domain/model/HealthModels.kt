@@ -43,23 +43,24 @@ enum class MetricType(
     val unit: String,
     val context: MetricContext,
     val isAdditive: Boolean,
-    val defaultOnWidget: Boolean
+    val defaultOnWidget: Boolean,
+    val supportedBySamsungHealthConnect: Boolean
 ) {
     // Overnight / Morning Recovery (6 metrics)
-    SLEEP("Sleep", "Sleep", "min", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true),
-    HRV("Overnight HRV", "HRV", "ms", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true),
-    RESTING_HR("Resting HR", "Resting HR", "bpm", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true),
-    SPO2("Overnight SpO₂", "SpO₂", "%", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true),
-    SKIN_TEMP("Skin Temp", "Skin Temp", "°C", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true),
-    RESPIRATORY_RATE("Respiratory Rate", "Resp Rate", "br/m", MetricContext.MORNING, isAdditive = false, defaultOnWidget = false),
+    SLEEP("Sleep", "Sleep", "min", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
+    HRV("Overnight HRV", "HRV", "ms", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true, supportedBySamsungHealthConnect = false),
+    RESTING_HR("Resting HR", "Resting HR", "bpm", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true, supportedBySamsungHealthConnect = false),
+    SPO2("Overnight SpO₂", "SpO₂", "%", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
+    SKIN_TEMP("Skin Temp", "Skin Temp", "°C", MetricContext.MORNING, isAdditive = false, defaultOnWidget = true, supportedBySamsungHealthConnect = false),
+    RESPIRATORY_RATE("Respiratory Rate", "Resp Rate", "br/m", MetricContext.MORNING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
 
     // Daytime / Evening Activity & Vitals (6 metrics)
-    STEPS("Steps", "Steps", "steps", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true),
-    ACTIVE_CALORIES("Active Calories", "Active Cal", "kcal", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true),
-    WORKOUTS("Workouts", "Workouts", "min", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true),
-    DAYTIME_HR("Daytime HR", "Day HR", "bpm", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false),
-    WEIGHT_BODY_FAT("Weight / Body Fat", "Weight", "kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false),
-    BLOOD_PRESSURE("Blood Pressure", "BP", "mmHg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false);
+    STEPS("Steps", "Steps", "steps", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
+    ACTIVE_CALORIES("Calories Burned", "Calories", "kcal", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
+    WORKOUTS("Workouts", "Workouts", "min", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
+    DAYTIME_HR("Daytime HR", "Day HR", "bpm", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
+    WEIGHT_BODY_FAT("Weight / Body Fat", "Weight", "kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
+    BLOOD_PRESSURE("Blood Pressure", "BP", "mmHg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true);
 
     fun formatValue(primary: Double, secondary: Double? = null): String = when (this) {
         SLEEP -> formatMinutesAsHoursMinutes(primary)
@@ -167,4 +168,7 @@ data class MetricComparisonCard(
     val hasSourceDisagreement: Boolean,
     val anomalies: List<AnomalyAlert>,
     val sparkline: List<SparklinePoint>
-)
+) {
+    val showSamsungColumn: Boolean
+        get() = metricType.supportedBySamsungHealthConnect || samsung != null
+}

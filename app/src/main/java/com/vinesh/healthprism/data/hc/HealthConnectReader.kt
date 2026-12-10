@@ -15,6 +15,7 @@ import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -335,11 +336,32 @@ class HealthConnectReader(private val context: Context) : HealthConnectDataSourc
                 )
             }
 
-        // 8. Active Calories Burned
-        val calRecords = readAllSafe(client, ActiveCaloriesBurnedRecord::class, startInstant, endInstant, skipped)
-        calRecords
+        // 8. Calories Burned (prefer ActiveCaloriesBurnedRecord, fallback to TotalCaloriesBurnedRecord
+        // since Samsung Health and Fitbit write TotalCaloriesBurnedRecord to Health Connect)
+        val activeCalRecords = readAllSafe(client, ActiveCaloriesBurnedRecord::class, startInstant, endInstant, skipped)
+        val activeCalKeys = mutableSetOf<Pair<Long, SourceBucket>>()
+        activeCalRecords
             .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
             .forEach { (key, recs) ->
+                val (day, src) = key
+                activeCalKeys.add(key)
+                metrics.add(
+                    DailyMetric(
+                        epochDay = day,
+                        metricType = MetricType.ACTIVE_CALORIES,
+                        source = src,
+                        primaryValue = recs.sumOf { it.energy.inKilocalories },
+                        sampleCount = recs.size,
+                        sourceUpdatedAtMs = recs.maxOf { it.endTime.toEpochMilli() }
+                    )
+                )
+            }
+
+        val totalCalRecords = readAllSafe(client, TotalCaloriesBurnedRecord::class, startInstant, endInstant, skipped)
+        totalCalRecords
+            .groupBy { it.startTime.atZone(zoneId).toLocalDate().toEpochDay() to classify(it.metadata.dataOrigin.packageName) }
+            .forEach { (key, recs) ->
+                if (key in activeCalKeys) return@forEach
                 val (day, src) = key
                 metrics.add(
                     DailyMetric(

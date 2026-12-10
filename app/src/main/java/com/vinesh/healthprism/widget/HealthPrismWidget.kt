@@ -234,7 +234,11 @@ private fun HealthPrismWidgetContent(
                         flagged -> WidgetWarnBg
                         else -> WidgetCardBg
                     }
-                    val samVal = card.samsung?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
+                    val samVal = if (card.showSamsungColumn) {
+                        card.samsung?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
+                    } else {
+                        ""
+                    }
                     val gooVal = card.google?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
 
                     Column(modifier = GlanceModifier.padding(vertical = 3.dp)) {

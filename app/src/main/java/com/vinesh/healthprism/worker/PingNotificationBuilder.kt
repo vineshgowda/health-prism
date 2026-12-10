@@ -73,9 +73,13 @@ object PingNotificationBuilder {
         }
 
         for (card in contextCards) {
-            val samText = card.samsung?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
             val gooText = card.google?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
-            lines.add("${card.metricType.shortName}: Sam $samText | Goo $gooText")
+            if (card.showSamsungColumn) {
+                val samText = card.samsung?.let { card.metricType.formatValue(it.primary, it.secondary) } ?: "—"
+                lines.add("${card.metricType.shortName}: Sam $samText | Goo $gooText")
+            } else {
+                lines.add("${card.metricType.shortName}: Goo $gooText")
+            }
         }
 
         val hasAbnormalities = contextAnomalies.isNotEmpty()
