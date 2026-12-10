@@ -1,0 +1,64 @@
+package com.vinesh.healthprism.domain
+
+import com.vinesh.healthprism.domain.model.MetricContext
+import com.vinesh.healthprism.domain.model.MetricType
+import com.vinesh.healthprism.domain.model.SensitivityLevel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HealthModelsTest {
+
+    @Test
+    fun metricCatalogHasExactTwelveMetrics() {
+        assertEquals(12, MetricType.entries.size)
+    }
+
+    @Test
+    fun morningMetricsContainOnlyOvernightRecoveryMetrics() {
+        val expected = setOf(
+            MetricType.SLEEP,
+            MetricType.HRV,
+            MetricType.RESTING_HR,
+            MetricType.SPO2,
+            MetricType.SKIN_TEMP,
+            MetricType.RESPIRATORY_RATE
+        )
+        assertEquals(expected, MetricType.morningMetrics().toSet())
+        assertTrue(MetricType.morningMetrics().all { it.context == MetricContext.MORNING })
+    }
+
+    @Test
+    fun eveningMetricsContainOnlyDaytimeMetrics() {
+        val expected = setOf(
+            MetricType.STEPS,
+            MetricType.ACTIVE_CALORIES,
+            MetricType.WORKOUTS,
+            MetricType.DAYTIME_HR,
+            MetricType.WEIGHT_BODY_FAT,
+            MetricType.BLOOD_PRESSURE
+        )
+        assertEquals(expected, MetricType.eveningMetrics().toSet())
+        assertTrue(MetricType.eveningMetrics().all { it.context == MetricContext.EVENING })
+    }
+
+    @Test
+    fun morningAndEveningMetricsAreDisjointAndComplete() {
+        val morning = MetricType.morningMetrics().toSet()
+        val evening = MetricType.eveningMetrics().toSet()
+        assertTrue(morning.intersect(evening).isEmpty())
+        assertEquals(MetricType.entries.toSet(), morning + evening)
+    }
+
+    @Test
+    fun defaultWidgetMetricsHasEightCoreMetrics() {
+        assertEquals(8, MetricType.defaultWidgetMetrics().size)
+    }
+
+    @Test
+    fun sensitivitySigmaMultipliersMatchSpec() {
+        assertEquals(2.5, SensitivityLevel.RELAXED.sigmaMultiplier, 0.0001)
+        assertEquals(2.0, SensitivityLevel.STANDARD.sigmaMultiplier, 0.0001)
+        assertEquals(1.5, SensitivityLevel.SENSITIVE.sigmaMultiplier, 0.0001)
+    }
+}

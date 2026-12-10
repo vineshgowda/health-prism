@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HealthPrism</string>
+    <string name="widget_description">Full-page side-by-side Samsung Health &amp; Google Health dashboard with abnormality alerts</string>
+</resources>

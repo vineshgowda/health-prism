@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer crystalline prism diamond (safe zone 24..84) -->
+    <path
+        android:pathData="M54,23 L82,54 L54,85 L26,54 Z"
+        android:strokeWidth="2.6"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="26"
+                android:startY="54"
+                android:endX="82"
+                android:endY="54">
+                <item android:offset="0.0" android:color="#38BDF8" />
+                <item android:offset="0.5" android:color="#E0F2FE" />
+                <item android:offset="1.0" android:color="#34D399" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="26"
+                android:endX="78"
+                android:endY="82">
+                <item android:offset="0.0" android:color="#3038BDF8" />
+                <item android:offset="0.5" android:color="#1AFFFFFF" />
+                <item android:offset="1.0" android:color="#3034D399" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle vertical prism split line -->
+    <path
+        android:pathData="M54,25 L54,83"
+        android:strokeColor="#38FFFFFF"
+        android:strokeWidth="1.2" />
+
+    <!-- Left facet highlight (Samsung Sapphire) -->
+    <path
+        android:pathData="M54,25 L28,54 L54,54 Z"
+        android:fillColor="#2638BDF8" />
+
+    <!-- Right facet highlight (Google Emerald) -->
+    <path
+        android:pathData="M54,25 L80,54 L54,54 Z"
+        android:fillColor="#2634D399" />
+
+    <!-- Samsung Sapphire pulse wave (left half -> center) -->
+    <path
+        android:pathData="M31,55 L41,55 L45,42 L50,64 L54,51"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Google Emerald pulse wave (center -> right half) -->
+    <path
+        android:pathData="M54,51 L58,64 L63,40 L67,55 L77,55"
+        android:strokeColor="#34D399"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bright center convergence node -->
+    <path
+        android:pathData="M54,48.2 A2.8,2.8 0 1,0 54,53.8 A2.8,2.8 0 1,0 54,48.2 Z"
+        android:fillColor="#FFFFFF" />
+</vector>
