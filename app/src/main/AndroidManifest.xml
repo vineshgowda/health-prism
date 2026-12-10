@@ -61,5 +61,25 @@
             </intent-filter>
         </activity>
 
+        <!-- Doze-safe morning wake-up probe & evening summary alarm receivers -->
+        <receiver
+            android:name=".worker.MorningWakeProbeReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.EveningPingReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.BootRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 </manifest>
