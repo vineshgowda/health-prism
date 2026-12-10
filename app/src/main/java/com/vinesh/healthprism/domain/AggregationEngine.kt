@@ -141,7 +141,7 @@ object AggregationEngine {
         val pct = diff / denom
         return when (type) {
             MetricType.STEPS -> pct > 0.15 && diff >= 800.0
-            MetricType.ACTIVE_CALORIES, MetricType.NUTRITION -> pct > 0.15 && diff >= 80.0
+            MetricType.ACTIVE_CALORIES -> pct > 0.15 && diff >= 80.0
             MetricType.DISTANCE -> pct > 0.15 && diff >= 0.5
             MetricType.WORKOUTS -> pct > 0.25 && diff >= 15.0
             MetricType.SLEEP -> diff > 45.0
@@ -152,11 +152,7 @@ object AggregationEngine {
             MetricType.SKIN_TEMP, MetricType.BODY_TEMPERATURE -> diff > 0.6
             MetricType.RESPIRATORY_RATE -> diff > 3.0
             MetricType.VO2_MAX -> diff > 4.0
-            MetricType.BASAL_METABOLIC_RATE -> diff > 150.0
             MetricType.FLOORS_CLIMBED -> diff > 4.0
-            MetricType.HYDRATION -> diff > 0.5
-            MetricType.WEIGHT -> diff > 1.5
-            MetricType.BLOOD_GLUCOSE -> diff > 20.0
         }
     }
 }

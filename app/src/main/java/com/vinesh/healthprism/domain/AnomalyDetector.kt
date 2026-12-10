@@ -20,9 +20,7 @@ object AnomalyDetector {
         MetricType.ACTIVE_CALORIES,
         MetricType.DISTANCE,
         MetricType.WORKOUTS,
-        MetricType.FLOORS_CLIMBED,
-        MetricType.HYDRATION,
-        MetricType.NUTRITION
+        MetricType.FLOORS_CLIMBED
     )
 
     fun detectForDay(
@@ -87,12 +85,6 @@ object AnomalyDetector {
             }
             MetricType.SLEEP -> when {
                 v < 300.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Short Sleep ($src)", "${metric.metricType.formatValue(v)} (< 5h)")
-                else -> null
-            }
-            MetricType.BLOOD_GLUCOSE -> when {
-                v < 70.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.CRITICAL, "Low Blood Glucose ($src)", "${metric.metricType.formatValue(v)} (< 70 mg/dL)")
-                v > 200.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.CRITICAL, "High Blood Glucose ($src)", "${metric.metricType.formatValue(v)} (> 200 mg/dL)")
-                v > 180.0 -> clinicalAlert(epochDay, metric, AnomalySeverity.WARNING, "Elevated Blood Glucose ($src)", "${metric.metricType.formatValue(v)} (> 180 mg/dL)")
                 else -> null
             }
             MetricType.BODY_TEMPERATURE -> when {
@@ -165,11 +157,6 @@ object AnomalyDetector {
             MetricType.DAYTIME_HR -> {
                 if (metric.sampleCount >= 3 && absDelta >= 10.0 && exceedsSigma(absDelta)) {
                     "${type.formatValue(v)} (${String.format(Locale.US, "%+.0f", delta)} vs avg)"
-                } else null
-            }
-            MetricType.WEIGHT -> {
-                if (absDelta >= 2.0) {
-                    "${type.formatValue(v)} (${String.format(Locale.US, "%+.1f kg", delta)} vs avg)"
                 } else null
             }
             else -> null

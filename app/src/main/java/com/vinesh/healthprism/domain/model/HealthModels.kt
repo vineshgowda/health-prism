@@ -56,19 +56,14 @@ enum class MetricType(
     RESPIRATORY_RATE("Respiratory Rate", "Resp Rate", "br/m", MetricContext.MORNING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
     BODY_TEMPERATURE("Body Temp", "Body Temp", "°C", MetricContext.MORNING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
 
-    // Daytime / Evening Activity & Vitals (13 metrics)
+    // Daytime / Evening Activity & Vitals (7 metrics)
     STEPS("Steps", "Steps", "steps", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
     ACTIVE_CALORIES("Calories Burned", "Calories", "kcal", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
     DISTANCE("Distance", "Distance", "km", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
     WORKOUTS("Workouts", "Workouts", "min", MetricContext.EVENING, isAdditive = true, defaultOnWidget = true, supportedBySamsungHealthConnect = true),
     DAYTIME_HR("Daytime HR", "Day HR", "bpm", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
     VO2_MAX("VO₂ Max", "VO₂ Max", "mL/kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    BASAL_METABOLIC_RATE("Basal Metabolic Rate", "BMR", "kcal/d", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true, supportedByGoogleHealthConnect = false),
-    FLOORS_CLIMBED("Floors Climbed", "Floors", "floors", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
-    HYDRATION("Hydration", "Hydration", "L", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = false),
-    NUTRITION("Nutrition", "Nutrition", "kcal", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    WEIGHT("Weight", "Weight", "kg", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true),
-    BLOOD_GLUCOSE("Blood Glucose", "Glucose", "mg/dL", MetricContext.EVENING, isAdditive = false, defaultOnWidget = false, supportedBySamsungHealthConnect = true);
+    FLOORS_CLIMBED("Floors Climbed", "Floors", "floors", MetricContext.EVENING, isAdditive = true, defaultOnWidget = false, supportedBySamsungHealthConnect = false);
 
     fun formatValue(primary: Double, secondary: Double? = null): String = when (this) {
         SLEEP -> formatMinutesAsHoursMinutes(primary)
@@ -88,12 +83,7 @@ enum class MetricType(
         }
         DAYTIME_HR -> "${primary.roundToInt()} bpm"
         VO2_MAX -> String.format(Locale.US, "%.1f", primary)
-        BASAL_METABOLIC_RATE -> "${String.format(Locale.US, "%,d", primary.roundToInt())} kcal/d"
         FLOORS_CLIMBED -> "${primary.roundToInt()} fl"
-        HYDRATION -> String.format(Locale.US, "%.2f L", primary)
-        NUTRITION -> "${String.format(Locale.US, "%,d", primary.roundToInt())} kcal"
-        WEIGHT -> String.format(Locale.US, "%.1f kg", primary)
-        BLOOD_GLUCOSE -> "${primary.roundToInt()} mg/dL"
     }
 
     fun formatDelta(diff: Double): String {
@@ -106,14 +96,11 @@ enum class MetricType(
             SKIN_TEMP, BODY_TEMPERATURE -> "Δ ${String.format(Locale.US, "%.1f°C", absDiff)}"
             RESPIRATORY_RATE -> "Δ ${String.format(Locale.US, "%.1f", absDiff)}"
             STEPS -> "Δ ${String.format(Locale.US, "%,d", absDiff.roundToInt())}"
-            ACTIVE_CALORIES, NUTRITION, BASAL_METABOLIC_RATE -> "Δ ${absDiff.roundToInt()} kcal"
+            ACTIVE_CALORIES -> "Δ ${absDiff.roundToInt()} kcal"
             DISTANCE -> "Δ ${String.format(Locale.US, "%.2f km", absDiff)}"
             WORKOUTS -> "Δ ${absDiff.roundToInt()}m"
             VO2_MAX -> "Δ ${String.format(Locale.US, "%.1f", absDiff)}"
             FLOORS_CLIMBED -> "Δ ${absDiff.roundToInt()} fl"
-            HYDRATION -> "Δ ${String.format(Locale.US, "%.2f L", absDiff)}"
-            WEIGHT -> "Δ ${String.format(Locale.US, "%.1f kg", absDiff)}"
-            BLOOD_GLUCOSE -> "Δ ${absDiff.roundToInt()} mg/dL"
         }
     }
 

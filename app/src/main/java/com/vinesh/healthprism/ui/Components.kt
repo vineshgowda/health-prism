@@ -281,11 +281,10 @@ private fun buildSubtitle(metricType: MetricType, summary: SourceValueSummary?, 
         return if (metricType.isAdditive && summary.total != null) {
             val totalFmt = when (metricType) {
                 MetricType.STEPS -> String.format(Locale.US, "%,d", summary.total.toInt())
-                MetricType.ACTIVE_CALORIES, MetricType.NUTRITION -> "${String.format(Locale.US, "%,d", summary.total.toInt())} kcal"
+                MetricType.ACTIVE_CALORIES -> "${String.format(Locale.US, "%,d", summary.total.toInt())} kcal"
                 MetricType.DISTANCE -> String.format(Locale.US, "%.1f km", summary.total)
                 MetricType.WORKOUTS -> "${summary.total.toInt()}m"
                 MetricType.FLOORS_CLIMBED -> "${summary.total.toInt()} fl"
-                MetricType.HYDRATION -> String.format(Locale.US, "%.1f L", summary.total)
                 else -> summary.total.toInt().toString()
             }
             "Avg/d · Total $totalFmt (${summary.daysTracked}d)"

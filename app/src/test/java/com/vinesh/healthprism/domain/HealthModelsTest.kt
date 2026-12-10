@@ -10,8 +10,8 @@ import org.junit.Test
 class HealthModelsTest {
 
     @Test
-    fun metricCatalogHasAllNineteenHealthConnectMetrics() {
-        assertEquals(19, MetricType.entries.size)
+    fun metricCatalogHasAllFourteenHealthConnectMetrics() {
+        assertEquals(14, MetricType.entries.size)
     }
 
     @Test
@@ -38,12 +38,7 @@ class HealthModelsTest {
             MetricType.WORKOUTS,
             MetricType.DAYTIME_HR,
             MetricType.VO2_MAX,
-            MetricType.BASAL_METABOLIC_RATE,
-            MetricType.FLOORS_CLIMBED,
-            MetricType.HYDRATION,
-            MetricType.NUTRITION,
-            MetricType.WEIGHT,
-            MetricType.BLOOD_GLUCOSE
+            MetricType.FLOORS_CLIMBED
         )
         assertEquals(expected, MetricType.eveningMetrics().toSet())
         assertTrue(MetricType.eveningMetrics().all { it.context == MetricContext.EVENING })
@@ -121,17 +116,5 @@ class HealthModelsTest {
         )
         assertEquals(true, dualCard.showSamsungColumn)
         assertEquals(true, dualCard.showGoogleColumn)
-
-        val samsungOnlyBmr = com.vinesh.healthprism.domain.model.MetricComparisonCard(
-            metricType = MetricType.BASAL_METABOLIC_RATE,
-            samsung = com.vinesh.healthprism.domain.model.SourceValueSummary(1720.0),
-            google = null,
-            deltaLabel = null,
-            hasSourceDisagreement = false,
-            anomalies = emptyList(),
-            sparkline = emptyList()
-        )
-        assertEquals(true, samsungOnlyBmr.showSamsungColumn)
-        assertEquals(false, samsungOnlyBmr.showGoogleColumn)
     }
 }

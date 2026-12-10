@@ -68,16 +68,16 @@ object SparklineAxisFormatter {
     private fun defaultPadFor(type: MetricType, center: Double): Double = when (type) {
         MetricType.SPO2 -> 1.0
         MetricType.SKIN_TEMP, MetricType.BODY_TEMPERATURE -> 0.5
-        MetricType.DISTANCE, MetricType.HYDRATION -> 0.5
+        MetricType.DISTANCE -> 0.5
         MetricType.SLEEP -> 30.0
         MetricType.STEPS -> (center * 0.1).coerceAtLeast(500.0)
-        MetricType.ACTIVE_CALORIES, MetricType.NUTRITION, MetricType.BASAL_METABOLIC_RATE -> 100.0
+        MetricType.ACTIVE_CALORIES -> 100.0
         else -> (abs(center) * 0.1).coerceAtLeast(1.0)
     }
 
     fun formatTick(type: MetricType, value: Double): String = when (type) {
         MetricType.SLEEP -> MetricType.formatMinutesAsHoursMinutes(value)
-        MetricType.STEPS, MetricType.ACTIVE_CALORIES, MetricType.NUTRITION, MetricType.BASAL_METABOLIC_RATE -> {
+        MetricType.STEPS, MetricType.ACTIVE_CALORIES -> {
             if (abs(value) >= 1000.0) {
                 String.format(Locale.US, "%.1fk", value / 1000.0)
             } else {
@@ -88,12 +88,10 @@ object SparklineAxisFormatter {
         MetricType.SKIN_TEMP -> String.format(Locale.US, "%+.1f°", value)
         MetricType.BODY_TEMPERATURE -> String.format(Locale.US, "%.1f°", value)
         MetricType.DISTANCE -> String.format(Locale.US, "%.1fkm", value)
-        MetricType.HYDRATION -> String.format(Locale.US, "%.1fL", value)
-        MetricType.RESPIRATORY_RATE, MetricType.VO2_MAX, MetricType.WEIGHT ->
+        MetricType.RESPIRATORY_RATE, MetricType.VO2_MAX ->
             String.format(Locale.US, "%.1f", value)
         MetricType.HRV, MetricType.RESTING_HR, MetricType.DAYTIME_HR,
-        MetricType.WORKOUTS, MetricType.FLOORS_CLIMBED,
-        MetricType.BLOOD_GLUCOSE -> value.roundToInt().toString()
+        MetricType.WORKOUTS, MetricType.FLOORS_CLIMBED -> value.roundToInt().toString()
     }
 }
 

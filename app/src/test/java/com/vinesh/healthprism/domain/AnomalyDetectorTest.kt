@@ -128,9 +128,8 @@ class AnomalyDetectorTest {
     }
 
     @Test
-    fun detectsBloodGlucoseAndBodyTemperatureClinicalBounds() {
+    fun detectsBodyTemperatureClinicalBounds() {
         val metrics = listOf(
-            DailyMetric(today, MetricType.BLOOD_GLUCOSE, SourceBucket.SAMSUNG, 62.0),
             DailyMetric(today, MetricType.BODY_TEMPERATURE, SourceBucket.GOOGLE, 38.4)
         )
         val alerts = AnomalyDetector.detectForDay(
@@ -139,8 +138,7 @@ class AnomalyDetectorTest {
             historyProvider = { _, _ -> emptyList() },
             sensitivity = SensitivityLevel.STANDARD
         )
-        assertEquals(2, alerts.size)
-        assertEquals(AnomalySeverity.CRITICAL, alerts.first { it.metricType == MetricType.BLOOD_GLUCOSE }.severity)
+        assertEquals(1, alerts.size)
         assertEquals(AnomalySeverity.WARNING, alerts.first { it.metricType == MetricType.BODY_TEMPERATURE }.severity)
     }
 }
